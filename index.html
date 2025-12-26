@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+</head>
+<style>
+    *{
+        margin: 0px;
+        padding: 0px;
+    }
+    body{
+        background-color: #548687;
+        text-align: center;
+    }
+    .winner{
+        padding-top: 10px;
+        font-size: 30px;
+        font-weight: 900;
+        font-style: bold;
+        font-family: "Roboto";
+    }
+    #new-game,#restart{
+        padding: 1rem;
+        font-size: 1.25rem;
+        background-color: #191913;
+        color: #fff;
+        border-radius: 1rem;
+        border: none;
+    }
+    .game-container{
+        height: 70vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .game-board{
+        height: 60vmin;
+        width: 60vmin;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5vmin;
+    }
+    .game-box{
+        height: 18vmin;
+        width: 18vmin;
+        border-radius: 1rem;
+        border: none;
+        box-shadow: 0 0 1rem rgba(0,0,0,0.3);
+        font-size: 8vmin;
+        color: #b0413e;
+        background-color: #ffffc7;
+    }
+    .hide{
+        display: none;
+    }
+</style>
+<body>
+    <div class="message-container hide">
+        <p id="game-message" class="winner">Winner</p>
+        <button id="new-game">New Game</button>
+    </div>
+    <div id="maincontainer">
+        <h1>Tic Tac Toe</h1>
+        <div class="game-container">
+            <div class="game-board">
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+                <button class="game-box"></button>
+            </div>
+        </div>
+        <button id="restart">Restart Game</button>
+    </div>
+    <script>
+        let boxes = document.querySelectorAll(".game-box")
+        let restartBtn = document.querySelector("#restart")
+        let newgameBtn = document.querySelector("#new-game")
+        let messageContainer = document.querySelector('.message-container')
+        let gameMessage=document.querySelector("#game-message")
+        let mainContainer = document.querySelector("#maincontainer")
+
+        let turnO=true 
+        let count=0
+        
+        let winPatterns = [
+        [0,1,2],
+        [0,3,6],
+        [0,4,8],
+        [1,4,7],
+        [2,5,8],
+        [2,4,6],
+        [3,4,5],
+        [6,7,8]
+        ]
+        boxes.forEach((box)=>{
+            box.addEventListener("click",()=>{
+                if(turnO){
+                    box.innerHTML="O"
+                    turnO=false
+                }else{
+                    box.innerHTML="X"
+                    turnO=true
+                }
+                count+=1
+                box.disabled=true
+                const isWinner = winner()
+                if (count===9 && !isWinner){
+                    gameTie()
+                }
+            })
+        })
+        const  gameTie=()=>{
+            gameMessage.innerText="Game ended in a draw"
+            messageContainer.classList.remove("hide")
+            disableBoxes()
+            mainContainer.classList.add("hide")
+        }
+        const disableBoxes=()=>{
+            for (let box of boxes){
+                box.disabled=true
+            }
+        }
+        const enableBoxes=()=>{
+            for(let box of boxes){
+                box.disabled=false
+                box.innerText=""
+            }  
+        }
+        const resetGame = ()=>{
+            count=0
+            turnO=true 
+            enableBoxes()
+            messageContainer.classList.add("hide")
+            mainContainer.classList.remove("hide")
+
+        }
+        const showWinner=(value1)=>{
+            messageContainer.classList.remove("hide")
+            gameMessage.innerText=`Congratulations, Winner is ${value1}`
+            mainContainer.classList.add("hide")
+            disableBoxes()
+        }
+        const winner = ()=>{
+            for(let pattern of winPatterns){
+                value1=boxes[pattern[0]].innerText
+                value2=boxes[pattern[1]].innerText
+                value3=boxes[pattern[2]].innerText
+                if(value1!="" && value2!="" &&value3!=""){
+                    if (value1===value2 && value2===value3){
+                        showWinner(value1)
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+        restartBtn.addEventListener("click",resetGame)
+        newgameBtn.addEventListener("click",resetGame)
+    </script>
+</body>
+</html>
